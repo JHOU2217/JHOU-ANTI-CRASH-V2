@@ -1,0 +1,46 @@
+name: Build JHOU ANTI-CRASH
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java e Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Android NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Baixar headers do AML PSDK
+        run: |
+          git clone --depth 1 https://github.com/AndroidModLoader/aml-psdk.git /tmp/aml-psdk
+          mkdir -p include
+          cp -R /tmp/aml-psdk/aml-psdk/. include/
+
+      - name: Compilar bibliotecas
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+        run: |
+          "$ANDROID_NDK_HOME/ndk-build" NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk NDK_OUT=build/obj NDK_LIBS_OUT=libs V=1
+
+      - name: Empacotar arquivos compilados
+        if: success()
+        run: |
+          mkdir -p release
+          cp -R libs release/
+          cp README_PT-BR.md CREDITOS.txt release/
+
+      - name: Publicar artefato
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHOU-ANTI-CRASH-Android
+          path: release/
+          if-no-files-found: error

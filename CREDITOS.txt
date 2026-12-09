@@ -1,0 +1,6 @@
+JHOU ANTI-CRASH
+Autor do projeto: JHOU
+
+SDK de compilação: AndroidModLoader PSDK
+Créditos do SDK e seus contribuidores pertencem aos respectivos autores.
+Este projeto é independente e não é oficial da Rockstar Games nem do AndroidModLoader.
