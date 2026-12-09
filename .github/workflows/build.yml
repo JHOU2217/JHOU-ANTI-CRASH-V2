@@ -14,8 +14,14 @@ jobs:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
-      - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Preparar Java
+  uses: actions/setup-java@v4
+  with:
+    distribution: temurin
+    java-version: '17'
+
+- name: Preparar Android SDK
+  uses: android-actions/setup-android@v4
 
       - name: Instalar NDK
         run: sdkmanager "ndk;27.2.12479018"
