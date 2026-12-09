@@ -1,0 +1,43 @@
+
+name: Build JHOU ANTI-CRASH
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "principal" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar NDK
+        run: sdkmanager "ndk;27.2.12479018"
+
+      - name: Baixar headers do AML
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader.git /tmp/aml
+          mkdir -p include
+          cp -R /tmp/aml/include/mod include/
+
+      - name: Compilar o mod
+        run: |
+          $ANDROID_HOME/ndk/27.2.12479018/ndk-build \
+            NDK_PROJECT_PATH=. \
+            APP_BUILD_SCRIPT=Android.mk \
+            NDK_APPLICATION_MK=Application.mk \
+            NDK_OUT=build/obj \
+            NDK_LIBS_OUT=libs
+
+      - name: Guardar arquivos compilados
+        uses: actions/upload-artifact@v4
+        with:
+          name: JHOU-ANTI-CRASH-Android
+          path: libs/
+          if-no-files-found: error
